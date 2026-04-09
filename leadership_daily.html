@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leadership Daily</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f1a; min-height: 100vh; display: flex; justify-content: center; padding: 20px; }
+.app { background: #1a1a2e; width: 100%; max-width: 480px; padding: 24px; color: #fff; border-radius: 16px; height: fit-content; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.title { font-size: 28px; font-weight: 700; color: #fff; }
+.subtitle { font-size: 13px; color: #888; margin-top: 4px; }
+.streak-box { text-align: center; }
+.streak-row { font-size: 22px; font-weight: 700; color: #fff; }
+.streak-label { font-size: 11px; color: #888; }
+.quote-card { background: #22223a; border-radius: 12px; padding: 16px; margin-bottom: 16px; border-left: 3px solid #c9a84c; }
+.quote-text { font-size: 15px; font-style: italic; color: #ddd; line-height: 1.5; margin-bottom: 8px; }
+.quote-author { font-size: 13px; color: #c9a84c; }
+.lesson-card { background: #22223a; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.lesson-meta { font-size: 11px; color: #c9a84c; font-weight: 600; letter-spacing: 1px; margin-bottom: 8px; }
+.lesson-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.lesson-source { font-size: 13px; color: #888; margin-bottom: 12px; }
+.lesson-desc { font-size: 14px; color: #bbb; line-height: 1.6; margin-bottom: 16px; }
+.read-btn { background: #c9a84c; color: #1a1a2e; border: none; border-radius: 8px; padding: 14px; width: 100%; font-size: 15px; font-weight: 700; cursor: pointer; }
+.read-btn:hover { background: #e0bd6b; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-box { background: #22223a; border-radius: 10px; padding: 14px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 700; color: #fff; }
+.stat-label { font-size: 12px; color: #888; margin-top: 2px; }
+.progress-section { background: #22223a; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.progress-header { display: flex; justify-content: space-between; font-size: 13px; color: #888; margin-bottom: 8px; }
+.progress-bar { background: #333; border-radius: 4px; height: 6px; }
+.progress-fill { background: #c9a84c; height: 6px; border-radius: 4px; transition: width 0.5s; }
+.up-next { background: #22223a; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.up-next-label { font-size: 12px; color: #888; margin-bottom: 10px; }
+.next-lesson { padding: 12px 0; border-bottom: 0.5px solid #333; cursor: pointer; }
+.next-lesson:last-child { border-bottom: none; }
+.next-title { font-size: 14px; color: #ddd; font-weight: 500; }
+.next-source { font-size: 12px; color: #888; margin-top: 2px; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.75); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.active { display: flex; }
+.modal { background: #22223a; border-radius: 16px; padding: 24px; max-width: 460px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; }
+.modal-lesson-meta { font-size: 11px; color: #c9a84c; font-weight: 600; letter-spacing: 1px; margin-bottom: 8px; }
+.modal-title { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.modal-source { font-size: 13px; color: #c9a84c; margin-bottom: 16px; }
+.modal-content { font-size: 14px; color: #bbb; line-height: 1.8; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.save-btn { flex: 1; background: transparent; border: 1px solid #c9a84c; color: #c9a84c; border-radius: 8px; padding: 12px; cursor: pointer; font-size: 14px; }
+.save-btn:hover { background: rgba(201,168,76,0.1); }
+.complete-btn { flex: 2; background: #c9a84c; color: #1a1a2e; border: none; border-radius: 8px; padding: 12px; cursor: pointer; font-size: 14px; font-weight: 700; }
+.complete-btn:hover { background: #e0bd6b; }
+.close-btn { position: absolute; top: 16px; right: 16px; background: none; border: none; color: #888; font-size: 20px; cursor: pointer; line-height: 1; }
+.saved-badge { display: inline-block; background: rgba(201,168,76,0.15); color: #c9a84c; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 8px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <div class="title">Leadership Daily</div>
+      <div class="subtitle">23 mentors · <span id="lesson-count">91</span> lessons</div>
+    </div>
+    <div class="streak-box">
+      <div class="streak-row"><span id="streak-num">0</span> 🔥</div>
+      <div class="streak-label">day streak</div>
+    </div>
+  </div>
+
+  <div class="quote-card">
+    <div class="quote-text" id="daily-quote"></div>
+    <div class="quote-author" id="quote-author"></div>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-meta" id="lesson-day"></div>
+    <div class="lesson-title" id="lesson-title"></div>
+    <div class="lesson-source" id="lesson-source"></div>
+    <div class="lesson-desc" id="lesson-desc"></div>
+    <button class="read-btn" onclick="openLesson()">Read Today's Lesson</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-num" id="completed">0</div><div class="stat-label">Completed</div></div>
+    <div class="stat-box"><div class="stat-num" id="remaining">91</div><div class="stat-label">Remaining</div></div>
+    <div class="stat-box"><div class="stat-num" id="saved-count">0</div><div class="stat-label">Saved</div></div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header"><span>Mastery Progress</span><span id="progress-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="up-next">
+    <div class="up-next-label">Up Next</div>
+    <div id="next-lessons"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <div class="modal-lesson-meta" id="modal-day"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-source" id="modal-source"></div>
+    <div class="modal-content" id="modal-content"></div>
+    <div class="modal-actions">
+      <button class="save-btn" id="save-btn" onclick="saveLesson()">Save for later</button>
+      <button class="complete-btn" onclick="completeLesson()">Mark complete ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const lessons = [
+  { title:"The One Minute Goal", source:"Ken Blanchard · The One Minute Manager", content:"Great managers help people set crystal clear goals that can be reviewed in one minute. Write each goal on a single page, describe what good behaviour looks like, and review it regularly. If you can't state your goal simply, you haven't clarified your thinking enough. Clarity drives performance. Goals that are vague produce results that are vague. Specificity is not a bureaucratic exercise — it is the foundation of all accountability.", quote:"Practice doesn't make perfect. Practice makes permanent.", author:"Doug Lemov" },
+  { title:"The One Minute Praising", source:"Ken Blanchard · The One Minute Manager", content:"Catch people doing something right and praise them immediately. Be specific about what they did well, explain how it helps the team, pause to let it sink in, and encourage them to keep it up. Praise given immediately and specifically is one of the most powerful motivators available to any leader. Most managers wait until something goes wrong. The best ones look for what goes right — and say so.", quote:"People with clear goals succeed because they know where they're going.", author:"Earl Nightingale" },
+  { title:"Start With Why", source:"Simon Sinek · Start With Why", content:"The most inspiring leaders communicate from the inside out — starting with why they do what they do, not what they do. People don't buy what you do, they buy why you do it. When your purpose is clear, it attracts followers who believe what you believe. The Wright Brothers had no funding or connections, but they had a cause. That cause was more powerful than any resource.", quote:"Leadership is not about being in charge. It's about taking care of those in your charge.", author:"Simon Sinek" },
+  { title:"Extreme Ownership", source:"Jocko Willink · Extreme Ownership", content:"The best leaders take total ownership of everything in their world. There are no bad teams, only bad leaders. When something goes wrong, a true leader looks inward first. Blame is the enemy of improvement. Own the outcome entirely, then fix it. This is not about self-punishment — it is about retaining the power to change the outcome. You cannot improve what you refuse to own.", quote:"Discipline equals freedom.", author:"Jocko Willink" },
+  { title:"The Five Dysfunctions", source:"Patrick Lencioni · The Five Dysfunctions of a Team", content:"Teams fail because of five compounding dysfunctions: absence of trust, fear of conflict, lack of commitment, avoidance of accountability, and inattention to results. The foundation is trust — without it, everything else collapses. Great teams argue passionately and commit fully. They hold each other accountable not because they are forced to, but because they care about collective outcomes.", quote:"Not finance, not strategy, not technology. It is teamwork that remains the ultimate competitive advantage.", author:"Patrick Lencioni" },
+  { title:"Radical Candor", source:"Kim Scott · Radical Candor", content:"The best bosses care personally and challenge directly at the same time. Ruinous empathy — being nice while withholding honest feedback — is one of the most common and damaging leadership failures. Real care means telling people the hard truths they need to grow. Obnoxious aggression challenges but does not care. Manipulative insincerity does neither. Only radical candor does both.", quote:"Challenging people is often the best way to show you care.", author:"Kim Scott" },
+  { title:"The Multiplier Effect", source:"Liz Wiseman · Multipliers", content:"Some leaders are multipliers — they amplify the intelligence around them, getting two times more from their people. Others are diminishers who drain capability from the room. Multipliers ask questions rather than give answers, and create space for others to think at their best. The accidental diminisher is particularly dangerous — a well-meaning leader who unintentionally suppresses the people around them.", quote:"The smartest person in the room is never as smart as all the people in the room.", author:"Liz Wiseman" },
+  { title:"Good to Great", source:"Jim Collins · Good to Great", content:"Companies that make the leap from good to great share one thing: Level 5 Leadership. These leaders combine fierce professional will with personal humility. They are ambitious for the cause, not for themselves. They look out the window to give credit and in the mirror to take responsibility. They build enduring greatness by getting the right people on the bus before deciding where to drive it.", quote:"Good is the enemy of great.", author:"Jim Collins" },
+  { title:"The 7 Habits", source:"Stephen Covey · The 7 Habits of Highly Effective People", content:"Effectiveness is not a personality trait — it is a set of habits. Begin with the end in mind. Put first things first. Think win-win. Seek first to understand, then to be understood. The most effective leaders operate from a principle-centred foundation, not from urgent tasks or social pressures. They are proactive, not reactive. They respond to events; they do not merely react to them.", quote:"Most of us spend too much time on what is urgent and not enough time on what is important.", author:"Stephen Covey" },
+  { title:"Dare to Lead", source:"Brené Brown · Dare to Lead", content:"Brave leaders embrace vulnerability as a strength, not a weakness. Armoured leadership — pretending to have all the answers, avoiding difficult conversations, and controlling outcomes — is the greatest barrier to innovation and trust. Daring leaders have the courage to be uncomfortable and to model the vulnerability they want to see in their teams. Clarity is kind. Ambiguity is unkind.", quote:"Vulnerability is not winning or losing; it's having the courage to show up when you can't control the outcome.", author:"Brené Brown" },
+  { title:"Leaders Eat Last", source:"Simon Sinek · Leaders Eat Last", content:"The best leaders sacrifice their own comfort to protect their people. In the military, leaders eat last — it is a symbol of their commitment to those they lead. When people feel safe within their organisation, they bring their best selves to work. The leader's primary job is to create a circle of safety so that internal threats are minimal and teams can focus energy outward.", quote:"A team is not a group of people who work together. A team is a group of people who trust each other.", author:"Simon Sinek" },
+  { title:"Thinking, Fast and Slow", source:"Daniel Kahneman · Thinking, Fast and Slow", content:"Leaders make decisions using two systems: System 1 (fast, instinctive, emotional) and System 2 (slow, deliberate, logical). Great decision-makers know when to trust each. Cognitive biases — anchoring, availability heuristic, overconfidence — distort judgement at the highest levels. Recognising which system is driving a decision is the first step to making better ones.", quote:"Nothing in life is as important as you think it is while you are thinking about it.", author:"Daniel Kahneman" },
+];
+
+const TOTAL = 91;
+let state = { completed: [], saved: [], streak: 0, currentDay: 0, lastCompleted: null };
+
+try {
+  const s = localStorage.getItem('leadership_daily_v1');
+  if (s) state = JSON.parse(s);
+  state.completed = state.completed || [];
+  state.saved = state.saved || [];
+} catch(e) {}
+
+function persist() {
+  try { localStorage.setItem('leadership_daily_v1', JSON.stringify(state)); } catch(e) {}
+}
+
+function getLesson(day) { return lessons[day % lessons.length]; }
+
+function render() {
+  const comp = state.completed.length;
+  const rem = Math.max(0, TOTAL - comp);
+  const pct = Math.round((comp / TOTAL) * 100);
+  document.getElementById('completed').textContent = comp;
+  document.getElementById('remaining').textContent = rem;
+  document.getElementById('saved-count').textContent = state.saved.length;
+  document.getElementById('progress-fill').style.width = Math.min(pct, 100) + '%';
+  document.getElementById('progress-pct').textContent = Math.min(pct, 100) + '%';
+  document.getElementById('streak-num').textContent = state.streak;
+
+  const l = getLesson(state.currentDay);
+  document.getElementById('lesson-day').textContent = 'TODAY\'S LESSON · DAY ' + (state.currentDay + 1);
+  document.getElementById('lesson-title').textContent = l.title;
+  document.getElementById('lesson-source').textContent = l.source;
+  document.getElementById('lesson-desc').textContent = l.content.substring(0, 130) + '...';
+  document.getElementById('daily-quote').textContent = '\u201c' + l.quote + '\u201d';
+  document.getElementById('quote-author').textContent = '\u2014 ' + l.author;
+
+  const nextItems = [];
+  for (let i = state.currentDay + 1; i < state.currentDay + 4 && i < lessons.length; i++) {
+    const n = lessons[i % lessons.length];
+    nextItems.push(`<div class="next-lesson"><div class="next-title">${n.title}</div><div class="next-source">${n.source}</div></div>`);
+  }
+  document.getElementById('next-lessons').innerHTML = nextItems.length ? nextItems.join('') : '<div class="next-lesson"><div class="next-title" style="color:#888">You\'re on the final lesson</div></div>';
+}
+
+function openLesson() {
+  const l = getLesson(state.currentDay);
+  document.getElementById('modal-day').textContent = 'DAY ' + (state.currentDay + 1);
+  document.getElementById('modal-title').textContent = l.title;
+  document.getElementById('modal-source').textContent = l.source;
+  document.getElementById('modal-content').textContent = l.content;
+  const isSaved = state.saved.includes(state.currentDay);
+  document.getElementById('save-btn').textContent = isSaved ? 'Saved \u2713' : 'Save for later';
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+function saveLesson() {
+  const day = state.currentDay;
+  const idx = state.saved.indexOf(day);
+  if (idx > -1) { state.saved.splice(idx, 1); document.getElementById('save-btn').textContent = 'Save for later'; }
+  else { state.saved.push(day); document.getElementById('save-btn').textContent = 'Saved \u2713'; }
+  persist(); render();
+}
+
+function completeLesson() {
+  if (!state.completed.includes(state.currentDay)) {
+    state.completed.push(state.currentDay);
+    state.streak += 1;
+  }
+  state.currentDay = (state.currentDay + 1) % lessons.length;
+  closeModal();
+  persist();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
